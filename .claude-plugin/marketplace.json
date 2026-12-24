@@ -1,0 +1,20 @@
+{
+  "name": "explainer-video-lab",
+  "owner": {
+    "name": "explainer-video-channel contributors",
+    "url": "https://github.com/explainer-video-lab"
+  },
+  "metadata": {
+    "description": "Skills for creators who make educational explainer videos and Shorts with Claude."
+  },
+  "plugins": [
+    {
+      "name": "explainer-video-channel",
+      "source": "./",
+      "description": "Plan, produce, optimize and publish educational explainer videos and Shorts series: fact-checked scripts, code-rendered visuals with text-to-speech narration and synthesized music, SEO metadata, and approval-gated scheduling on YouTube, TikTok and X through the user's own browser.",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": ["youtube", "tiktok", "shorts", "video-production", "seo"]
+    }
+  ]
+}

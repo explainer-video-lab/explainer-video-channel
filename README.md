@@ -24,9 +24,22 @@ It packages a workflow that a solo creator used with Claude to launch a science 
   - X threads;
   - verification and a publishing log, with known UI pitfalls and their fixes.
 
+## Install
+
+**Claude Code** (terminal, desktop app or IDE), type in a Claude Code session:
+
+```
+/plugin marketplace add explainer-video-lab/explainer-video-channel
+/plugin install explainer-video-channel@explainer-video-lab
+```
+
+Or from a shell: `claude plugin marketplace add explainer-video-lab/explainer-video-channel`, then `claude plugin install explainer-video-channel@explainer-video-lab`. To update later: `claude plugin marketplace update explainer-video-lab`.
+
+**Claude apps with custom skills** (claude.ai, Claude desktop): download this repository (Code → Download ZIP), zip the `skills/explainer-video-channel` folder on its own so that `SKILL.md` is at the top of that folder, and upload it where your app manages skills (usually Settings → Capabilities → Skills). The bundled scripts need a machine with Node.js, Python and ffmpeg, so production and browser publishing work best in Claude Code or the desktop app.
+
 ## How to use
 
-Install the plugin, then ask Claude things like:
+Ask Claude things like:
 
 - "Help me start a YouTube channel that explains space with 3D animations, in Spanish."
 - "Turn this topic into a 5-part Shorts series and write the scripts with sources."
@@ -60,7 +73,8 @@ Claude asks for your approval before anything is uploaded, scheduled, posted or 
 ## Repository layout
 
 ```
-.claude-plugin/plugin.json
+.claude-plugin/plugin.json        plugin manifest
+.claude-plugin/marketplace.json   lets Claude Code install the plugin straight from this repo
 skills/explainer-video-channel/
   SKILL.md                    workflow, ground rules, tool list
   references/                 channel-setup, production, seo-metadata, publishing
