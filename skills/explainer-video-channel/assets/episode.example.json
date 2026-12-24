@@ -1,0 +1,22 @@
+{
+  "title": "Dark matter, part 1: 85% of matter is hiding",
+  "w": 1080, "h": 1920, "fps": 30,
+  "voice": "en-US-GuyNeural", "rate": "-10%", "pitch": "-12Hz",
+  "lead": 0.35, "tail": 0.55, "capMax": 5,
+  "meta": { "series": "DARK MATTER", "part": 1, "of": 5, "hook": ["85% OF MATTER", "IS HIDING"], "next": "Galaxies that spin too fast" },
+  "beats": [
+    { "id": "hook", "kind": "ring", "lead": 0.2,
+      "text": "About eighty-five percent of all matter in the universe is something no one has ever seen.",
+      "subs": [["eighty-five percent", "85%"]], "hl": ["seen"],
+      "ev": { "fill": "eighty-five", "flash": "seen" } },
+    { "id": "zwicky", "kind": "cluster",
+      "text": "In 1933, Fritz Zwicky measured the galaxies in the Coma cluster. They were moving far too fast. The cluster should have flown apart.",
+      "hl": ["too", "fast"],
+      "ev": { "zoom": "Coma", "scatter": "flown apart" } },
+    { "id": "pause", "kind": "cluster", "len": 1.2 },
+    { "id": "payoff", "kind": "ring",
+      "text": "Something invisible was holding it together. He called it dark matter. Next: galaxies that spin too fast.",
+      "hl": ["invisible", "dark", "matter"],
+      "ev": { "title": "dark matter" } }
+  ]
+}

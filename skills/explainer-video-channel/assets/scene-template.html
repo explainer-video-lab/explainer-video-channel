@@ -1,0 +1,127 @@
+<!doctype html>
+<!--
+  Minimal deterministic scene page for scripts/render_page.mjs (canvas 2D, no network needed).
+  Contract: window.__ready = true when loaded; window.__seek(t) draws the frame at t seconds from scratch.
+  Data: ?plan=run.json (from scripts/build_timeline.py). Without ?plan it plays a built-in demo.
+  Add &guides to show the 9:16 safe zones while designing.
+  Replace the scene functions in SCENES with your own; keep every drawing a pure function of t.
+  Preview:  node render_page.mjs scene-template.html stills/x.jpg --stills 1,4,8 --w 1080 --h 1920
+-->
+<html><head><meta charset="utf-8"><title>scene</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script>
+const Q = new URLSearchParams(location.search);
+const DEMO = { w: 1080, h: 1920, total: 8, meta: { series: 'SERIES NAME', part: 1, of: 5, hook: ['YOUR HOOK', 'GOES HERE'] },
+  beats: [{ id: 'a', kind: 'ring', start: 0, len: 4 }, { id: 'b', kind: 'cluster', start: 4, len: 4 }],
+  caps: [{ a: 0.3, b: 2.2, t: 'Captions show the spoken words', hl: ['spoken'] }, { a: 2.3, b: 3.9, t: 'in big type, inside safe zones', hl: [] },
+         { a: 4.2, b: 7.6, t: 'Each scene is a function of time', hl: ['time'] }],
+  ev: { 'a.fill': 0.5, 'b.scatter': 6 } };
+
+// ---------- helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const FONT_TITLE = 'Georgia, "Noto Serif", serif', FONT_UI = '"Segoe UI", Arial, "Noto Sans", sans-serif';
+
+let P, W, H, ctx, STARS;
+function beatAt(t) { let b = P.beats[0]; for (const x of P.beats) if (t >= x.start) b = x; return b; }
+function evT(key, fallback = 1e9) { return P.ev && key in P.ev ? P.ev[key] : fallback; }
+
+// ---------- background ----------
+function background(t) {
+  const g = ctx.createRadialGradient(W / 2, H * 0.42, 50, W / 2, H * 0.42, H * 0.8);
+  g.addColorStop(0, '#120c2a'); g.addColorStop(1, '#030208');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (const s of STARS) {
+    const tw = 0.6 + 0.4 * Math.sin(t * s.f + s.p);
+    ctx.fillStyle = `rgba(220,215,255,${s.a * tw})`;
+    ctx.fillRect(s.x, (s.y + t * s.v) % H, s.r, s.r);
+  }
+}
+
+// ---------- scenes (pure functions of t; b = current beat) ----------
+const SCENES = {
+  ring(t, b) {
+    const k = ease((t - evT(b.id + '.fill', b.start + 0.5)) / 1.6), cx = W / 2, cy = H * 0.45, r = W * 0.3;
+    ctx.lineWidth = 46; ctx.lineCap = 'butt';
+    ctx.strokeStyle = 'rgba(230,222,255,.9)'; ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, Math.PI * 1.5); ctx.stroke();
+    ctx.strokeStyle = '#7b5cff'; ctx.shadowColor = 'rgba(140,90,255,.9)'; ctx.shadowBlur = 40;
+    ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2 + Math.PI * 2 * 0.15, -Math.PI / 2 + Math.PI * 2 * (0.15 + 0.85 * k)); ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#d8c8ff'; ctx.font = `900 170px ${FONT_TITLE}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(Math.round(85 * k) + '%', cx, cy);
+  },
+  cluster(t, b) {
+    const R = rng(7), cx = W / 2, cy = H * 0.45, out = ease((t - evT(b.id + '.scatter')) / 2.5);
+    for (let i = 0; i < 160; i++) {
+      const a = R() * Math.PI * 2, d = Math.pow(R(), 0.6) * W * 0.32, sp = 0.4 + R() * 1.4;
+      const x = cx + Math.cos(a + t * 0.3 * sp) * d * (1 + out * 2.2), y = cy + Math.sin(a + t * 0.3 * sp) * d * 0.8 * (1 + out * 2.2);
+      ctx.fillStyle = `rgba(255,${200 + R() * 55 | 0},170,${0.5 + R() * 0.5})`;
+      ctx.beginPath(); ctx.arc(x, y, 3 + R() * 6, 0, 7); ctx.fill();
+    }
+  },
+  default() {},
+};
+
+// ---------- overlays: series tag, hook title, captions, guides ----------
+function overlays(t) {
+  const m = P.meta || {};
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  if (m.series) {
+    ctx.font = `800 31px ${FONT_UI}`; ctx.fillStyle = '#c2b0ff';
+    ctx.fillText([m.series, m.part ? `PART ${m.part}/${m.of}` : ''].filter(Boolean).join('  ·  '), W / 2, 150);
+  }
+  if (m.hook) {  // hook title for the first beat, fading out
+    const first = P.beats[0], a = clamp(1 - (t - (first.start + first.len - 0.6)) / 0.6);
+    if (a > 0) {
+      ctx.globalAlpha = a; ctx.font = `900 92px ${FONT_TITLE}`;
+      ctx.fillStyle = '#fff'; ctx.fillText(m.hook[0] || '', W / 2, 310);
+      ctx.fillStyle = '#c9adff'; ctx.fillText(m.hook[1] || '', W / 2, 410);
+      ctx.globalAlpha = 1;
+    }
+  }
+  const c = (P.caps || []).find(c => t >= c.a && t < c.b);
+  if (c) drawCaption(c, H * 0.68);  // 1080x1920: y≈1305, above the bottom 350 px platform UI
+  if (Q.has('guides')) {
+    ctx.fillStyle = 'rgba(255,0,0,.18)';
+    ctx.fillRect(0, 0, W, 120); ctx.fillRect(0, H - 350, W, 350); ctx.fillRect(W - 140, 0, 140, H);
+  }
+}
+function drawCaption(c, y) {
+  ctx.font = `800 64px ${FONT_UI}`;
+  const words = c.t.split(' '), lines = [[]], maxW = W - 2 * 120;
+  for (const w of words) { const l = lines[lines.length - 1]; if (ctx.measureText([...l, w].join(' ')).width > maxW && l.length) lines.push([w]); else l.push(w); }
+  lines.forEach((l, i) => {
+    let x = W / 2 - ctx.measureText(l.join(' ')).width / 2; const yy = y + i * 80;
+    for (const w of l) {
+      const bare = s => s.toLowerCase().replace(/[^\p{L}\p{N}%]/gu, '');
+      const hl = (c.hl || []).some(h => bare(h) === bare(w));
+      ctx.textAlign = 'left'; ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.strokeText(w, x, yy);
+      ctx.fillStyle = hl ? '#ff6b6b' : '#fff'; ctx.fillText(w, x, yy);
+      x += ctx.measureText(w + ' ').width;
+    }
+  });
+  ctx.textAlign = 'center';
+}
+
+// ---------- contract ----------
+window.__seek = t => {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  background(t);
+  const b = beatAt(t);
+  (SCENES[b.kind] || SCENES.default)(t, b);
+  overlays(t);
+};
+(async () => {
+  const plan = Q.get('plan');
+  P = plan ? await (await fetch(new URL(plan, location.href))).json() : DEMO;
+  W = P.w || 1080; H = P.h || 1920;
+  const cv = document.getElementById('c'); cv.width = W; cv.height = H; ctx = cv.getContext('2d');
+  const R = rng(1);
+  STARS = Array.from({ length: 420 }, () => ({ x: R() * W, y: R() * H, r: R() < 0.1 ? 3 : 1.6, a: 0.3 + R() * 0.7, f: 1 + R() * 3, p: R() * 7, v: 2 + R() * 6 }));
+  await document.fonts.ready;
+  window.__seek(0);
+  window.__ready = true;
+})();
+</script></body></html>

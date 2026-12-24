@@ -1,0 +1,22 @@
+{
+  "name": "explainer-video-channel",
+  "version": "1.0.0",
+  "description": "Plan, produce, optimize and publish educational explainer videos and Shorts series: fact-checked scripts, code-rendered visuals with text-to-speech narration and synthesized music, SEO metadata, and approval-gated scheduling on YouTube, TikTok and X through the user's own browser.",
+  "author": {
+    "name": "explainer-video-channel contributors",
+    "url": "https://github.com/explainer-video-lab"
+  },
+  "homepage": "https://github.com/explainer-video-lab/explainer-video-channel",
+  "repository": "https://github.com/explainer-video-lab/explainer-video-channel",
+  "license": "MIT",
+  "keywords": [
+    "youtube",
+    "tiktok",
+    "shorts",
+    "video-production",
+    "seo",
+    "content-creation",
+    "text-to-speech",
+    "social-media"
+  ]
+}
